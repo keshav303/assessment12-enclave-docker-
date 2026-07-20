@@ -61,8 +61,10 @@ app.get("/api/health", (req, res) => {
 app.get("/api/notices", async (req, res) => {
   try {
     const notices = await Notice.find().sort({ createdAt: -1 });
-    res.json(notices);
+    res.status(200).json(notices);
   } catch (error) {
+    console.error("Fetch notices error:", error.message);
+
     res.status(500).json({
       message: "Unable to fetch notices",
     });
@@ -81,12 +83,14 @@ app.post("/api/notices", async (req, res) => {
 
     const notice = await Notice.create({
       title,
-      category,
+      category: category || "General",
       description,
     });
 
     res.status(201).json(notice);
   } catch (error) {
+    console.error("Create notice error:", error.message);
+
     res.status(500).json({
       message: "Unable to create notice",
     });
@@ -103,16 +107,18 @@ app.delete("/api/notices/:id", async (req, res) => {
       });
     }
 
-    res.json({
+    res.status(200).json({
       message: "Notice deleted successfully",
     });
   } catch (error) {
+    console.error("Delete notice error:", error.message);
+
     res.status(500).json({
       message: "Unable to delete notice",
     });
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Backend server running on port ${PORT}`);
 }); 
